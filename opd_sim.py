@@ -5,13 +5,16 @@ import scipy.stats as stats
 import matplotlib.pyplot as plt
 import seaborn as sns
 from io import BytesIO
+from pathlib import Path
+
+DATA_FILE = Path(__file__).parent / "simulator_data.xlsx"
 
 def show():
     """Main function to display the OPD Simulator page"""
     
     st.title("OPD Queue Simulator (Poisson–Exponential Model)")
     
-    uploaded_file = st.file_uploader("Upload OPD Excel File", type=["xlsx"])
+    # The Excel sheet ships with the app, so nothing needs uploading
 
     # ---------- Chi-Square: Poisson (Arrival) ----------
     def chi_square_poisson(arrival_counts, lam):
@@ -60,14 +63,14 @@ def show():
         return chi2, df, critical, chi2 < critical
 
     # ---------- MAIN ----------
-    if uploaded_file:
-        df = pd.read_excel(uploaded_file)
+    if DATA_FILE.exists():
+        df = pd.read_excel(DATA_FILE)
         original_len = len(df)
         df = df.dropna(subset=["InterArrival (Min)", "Duration (Min)"])
         cleaned_len = len(df)
 
         # ---------- DATA PREVIEW ----------
-        st.subheader("Uploaded Data Preview")
+        st.subheader("Data Preview")
         
         col1, col2 = st.columns([3, 1])
         with col1:
@@ -268,4 +271,4 @@ Result: {'Accepted' if acc_s else '❌ Rejected'}
         else:
             st.warning("Simulation requires both distributions to pass goodness-of-fit tests. Please review your data or adjust significance level.")
     else:
-        st.info("Please upload an Excel file containing OPD data with columns 'InterArrival (Min)' and 'Duration (Min)'")
+        st.error(f"Data file not found: {DATA_FILE.name}. Keep it in the same folder as opd_sim.py.")
